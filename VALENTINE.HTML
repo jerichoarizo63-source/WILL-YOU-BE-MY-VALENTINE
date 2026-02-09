@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Valentine Ultra</title>
+  <style>
+    :root{
+      --bg1:#ffd1dc;
+      --bg2:#ffe6ee;
+      --card:#ffffffee;
+      --text:#1f1f1f;
+      --btn:#b79cff;
+      --btnText:#1f0f46;
+      --yes:#22c55e;
+      --no:#ff4d6d;
+      --shadow: 0 18px 60px rgba(0,0,0,.16);
+      --radius: 20px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      min-height:100svh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      color:var(--text);
+      background:
+        radial-gradient(900px 550px at 20% 15%, rgba(255,255,255,.42), transparent 60%),
+        radial-gradient(700px 450px at 80% 10%, rgba(255,255,255,.28), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* ===== EXTRA: subtle moving glow blobs (nicer presentation) ===== */
+    .glow{
+      position:fixed; inset:-20vmax;
+      pointer-events:none; z-index:0;
+      filter: blur(38px);
+      opacity:.55;
+      mix-blend-mode: screen;
+      animation: glowMove 12s ease-in-out infinite alternate;
+    }
+    .glow::before, .glow::after{
+      content:"";
+      position:absolute; width:42vmax; height:42vmax; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,77,109,.65), transparent 60%);
+      top: 22vmax; left: 18vmax;
+      animation: blob 9.5s ease-in-out infinite alternate;
+    }
+    .glow::after{
+      width:48vmax; height:48vmax;
+      background: radial-gradient(circle at 30% 30%, rgba(183,156,255,.65), transparent 60%);
+      top: 6vmax; left: 56vmax;
+      animation-duration: 11.5s;
+    }
+    @keyframes glowMove{
+      from{ transform: translate3d(-1.5vmax,-1vmax,0) scale(1); }
+      to{ transform: translate3d(1.5vmax,1vmax,0) scale(1.02); }
+    }
+    @keyframes blob{
+      from{ transform: translate3d(0,0,0) scale(1); }
+      to{ transform: translate3d(-6vmax,4vmax,0) scale(1.05); }
+    }
+
+    .hearts{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
+    .heart{
+      position:absolute; bottom:-40px; font-size:18px; opacity:.28;
+      animation: floatUp linear forwards;
+      filter: blur(.1px);
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(0) translateX(0) scale(.9); opacity:0; }
+      10%{ opacity:.35; }
+      to{ transform: translateY(-110vh) translateX(var(--drift)) scale(1.35); opacity:0; }
+    }
+
+    .confetti{ position:fixed; inset:0; pointer-events:none; z-index:6; overflow:hidden; }
+    .confetti i{
+      position:absolute; top:-20px; width:10px; height:16px; opacity:.95;
+      transform: rotate(var(--rot));
+      animation: confFall var(--dur) linear forwards;
+    }
+    @keyframes confFall{
+      to{
+        transform: translateY(110vh) translateX(var(--dx)) rotate(calc(var(--rot) + 360deg));
+        opacity:0.2;
+      }
+    }
+
+    /* ===== EXTRA: tiny sparkle layer ===== */
+    .sparkles{ position:fixed; inset:0; pointer-events:none; z-index:2; overflow:hidden; }
+    .spark{
+      position:absolute;
+      width:6px; height:6px;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(255,255,255,.95), rgba(255,255,255,0) 70%);
+      opacity:.0;
+      animation: twinkle var(--t) ease-in-out infinite;
+      filter: blur(.2px);
+    }
+    @keyframes twinkle{
+      0%, 100%{ opacity:0; transform: scale(.65); }
+      45%{ opacity:.45; transform: scale(1); }
+      55%{ opacity:.15; transform: scale(.9); }
+    }
+
+    .wrap{ width:min(430px, 100%); position:relative; z-index:3; }
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+      border:1px solid rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+      transform: translateZ(0);
+    }
+
+    /* ===== EXTRA: “shine” + soft border for premium feel ===== */
+    .card::before{
+      content:"";
+      position:absolute; inset:-40%;
+      background:
+        radial-gradient(closest-side at 30% 30%, rgba(255,255,255,.60), transparent 58%),
+        radial-gradient(closest-side at 70% 10%, rgba(255,255,255,.25), transparent 60%);
+      transform: rotate(12deg);
+      opacity:.35;
+      pointer-events:none;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:0;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.35);
+      pointer-events:none;
+    }
+
+    .content{
+      padding:18px 16px 12px;
+      display:flex; flex-direction:column; gap:12px;
+      align-items:center; text-align:center;
+      min-height: 440px;
+      justify-content:center;
+    }
+    .fadeIn{ animation: fadeIn .26s ease both; }
+    @keyframes fadeIn{
+      from{ opacity:0; transform: translateY(6px) scale(.995); }
+      to{ opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    /* ===== EXTRA: slide-to-slide smoother transition ===== */
+    .content *{
+      will-change: transform, opacity;
+    }
+
+    .gif{
+      width:100%; max-width:320px;
+      border-radius:16px; overflow:hidden;
+      background:#f3f3f3;
+      box-shadow: 0 12px 28px rgba(0,0,0,.10);
+      border:1px solid rgba(0,0,0,.06);
+      position:relative;
+    }
+    .gif img{ width:100%; height:auto; display:block; }
+
+    /* ===== EXTRA: glossy highlight on gif ===== */
+    .gif::after{
+      content:"";
+      position:absolute; inset:0;
+      background: linear-gradient(120deg, rgba(255,255,255,.55), transparent 45%, rgba(255,255,255,.12));
+      opacity:.22;
+      pointer-events:none;
+    }
+
+    .title{
+      font-weight:900;
+      letter-spacing:.2px;
+      line-height:1.12;
+      font-size:26px;
+      margin-top:6px;
+      white-space:pre-line;
+      min-height: 70px;
+    }
+
+    .caret::after{
+      content:"";
+      display:inline-block;
+      width:10px; height:1.05em;
+      margin-left:4px;
+      background: rgba(31,31,31,.55);
+      transform: translateY(2px);
+      animation: blink .9s steps(1) infinite;
+      border-radius:3px;
+    }
+    @keyframes blink{ 50%{ opacity:0; } }
+
+    /* ===== EXTRA: small progress dots (nicer presentation) ===== */
+    .dots{
+      display:flex; gap:6px;
+      justify-content:center;
+      padding: 10px 0 2px;
+      opacity:.75;
+    }
+    .dot{
+      width:7px; height:7px; border-radius:50%;
+      background: rgba(17,24,39,.18);
+      transform: scale(.95);
+      transition: transform .15s ease, background .15s ease;
+    }
+    .dot.active{
+      background: rgba(255,77,109,.65);
+      transform: scale(1.25);
+    }
+
+    .buttons{
+      width:100%;
+      display:flex; gap:12px;
+      justify-content:center;
+      padding:0 16px 18px;
+      flex-wrap:wrap;
+      position:relative;
+      min-height:58px;
+    }
+
+    button{
+      border:0; cursor:pointer;
+      background:var(--btn);
+      color:var(--btnText);
+      font-weight:900;
+      padding:14px 18px;
+      border-radius:14px;
+      min-width:140px;
+      box-shadow: 0 12px 22px rgba(183,156,255,.35);
+      transition: transform .08s ease, filter .12s ease, box-shadow .15s ease;
+      font-size:18px;
+      letter-spacing:.3px;
+      user-select:none;
+      transform: translateZ(0);
+      position:relative;
+      overflow:hidden;
+    }
+    button:active{ transform: scale(.98); }
+    button:hover{ filter:brightness(1.03); }
+
+    /* ===== EXTRA: button glossy sweep ===== */
+    button::after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.35), transparent 65%);
+      transform: translateX(-60%) rotate(15deg);
+      opacity:.0;
+      transition: opacity .12s ease;
+      pointer-events:none;
+    }
+    button:hover::after{ opacity:.55; animation: sweep .7s ease forwards; }
+    @keyframes sweep{
+      to{ transform: translateX(60%) rotate(15deg); }
+    }
+
+    .btnYes{ background: var(--yes); color:#06250f; box-shadow: 0 12px 22px rgba(34,197,94,.25); }
+    .btnNo{ background: var(--no); color:white; box-shadow: 0 12px 22px rgba(255,77,109,.25); }
+    .btnNeutral{ background:#111827; color:white; box-shadow: 0 12px 22px rgba(17,24,39,.22); }
+    .btnSoft{ background: rgba(255,77,109,.10); color:#b2002a; border:1px solid rgba(255,77,109,.22); box-shadow:none; }
+
+    .big{ font-size:22px; padding:16px 22px; min-width:160px; transform: scale(1.10); }
+    .huge{ font-size:26px; padding:18px 26px; min-width:190px; transform: scale(1.18); }
+
+    /* ULTRA dodge arena */
+    .dodgeArea{
+      position:relative;
+      width:100%;
+      height:170px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      gap:12px;
+      padding-top:6px;
+      overflow:visible;
+    }
+    .floating{
+      position:absolute;
+      left:60%;
+      top:60%;
+      transform: translate(-50%,-50%);
+      white-space:nowrap;
+      touch-action:none;
+    }
+
+    .finalText{
+      font-size:32px;
+      color:#ff2d55;
+      text-shadow: 0 10px 30px rgba(255,45,85,.18);
+    }
+
+    /* ===== EXTRA: small toast hint ===== */
+    .toast{
+      position:fixed;
+      left:50%; bottom:22px;
+      transform: translateX(-50%);
+      background: rgba(17,24,39,.78);
+      color: rgba(255,255,255,.92);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .2px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      z-index:10;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease, transform .25s ease;
+      backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.14);
+      max-width: min(420px, calc(100vw - 28px));
+      text-align:center;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Put love.mp3 in the same folder as this HTML -->
+  <audio id="music" loop preload="auto">
+    <source src="love.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- EXTRA layers -->
+  <div class="glow"></div>
+  <div class="hearts" id="hearts"></div>
+  <div class="sparkles" id="sparkles"></div>
+  <div class="confetti" id="confetti"></div>
+  <div class="toast" id="toast">Tap anywhere to start the music 🎶</div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="content fadeIn" id="content">
+        <div class="gif"><img id="gif" alt="gif" referrerpolicy="no-referrer" /></div>
+        <div class="title caret" id="text"></div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <div class="buttons" id="buttons"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== MUSIC (autostarts on first click anywhere in the page) =====
+    let triedMusic = false;
+    function startMusic(){
+      const music = document.getElementById("music");
+      if(!music || triedMusic) return;
+      triedMusic = true;
+
+      music.muted = false;
+      music.volume = 1;
+
+      music.play().then(()=>{
+        showToast("Music on 🎶");
+      }).catch(()=> {
+        // If blocked, allow next click to try again
+        triedMusic = false;
+      });
+    }
+    window.addEventListener("pointerdown", startMusic, { once:false });
+
+    // ===== GIFS (DIRECT media links) =====
+    const GIF = {
+      hiCatTapMe: "https://media1.tenor.com/m/XMhcK7tvmN8AAAAd/hi-cat-hi.gif",
+      valentineRight: "https://media1.tenor.com/m/islKHV6ibh0AAAAd/kitty-cat.gif",
+      qazqaz: "https://media1.tenor.com/m/Xj0I2vMUoOIAAAAd/qazqaz.gif",
+      cuteCatsDancing: "https://media1.tenor.com/m/4HJ2V6mgJVQAAAAd/cute-cats-dancing.gif",
+      sadCry: "https://media1.tenor.com/m/mEfWM8qHU8AAAAAd/sad-cry.gif",
+      sadSadCat: "https://media1.tenor.com/m/t7_iTN0iYekAAAAd/sad-sad-cat.gif",
+      peachCatCrying: "https://media1.tenor.com/m/cxwmE_VPWoMAAAAj/peachcat-cat.gif",
+      shockedCat: "https://media1.tenor.com/m/SuVGs-GL7RoAAAAj/shocked-shocked-cat.gif",
+      katta: "https://media1.tenor.com/m/T2A-bjyn3ywAAAAd/cat-meme-katta.gif",
+      suspicious: "https://media1.tenor.com/m/z3EIfb48qgkAAAAd/bpk-suspicious.gif",
+      happyCatto: "https://media1.tenor.com/m/JWFEQcWcJyQAAAAd/happy-catto-cats.gif",
+      catSmile: "https://media1.tenor.com/m/_WZy7E7hoTcAAAAd/cat-smile.gif",
+      danceYesOnly: "https://media1.tenor.com/m/ECATiSXWwm8AAAAj/dancing-cat-cat.gif",
+      blush: "https://media1.tenor.com/m/cWrVaANWYxEAAAAj/peach-goma-peach-and-goma.gif",
+      thinking: "https://media1.tenor.com/m/LBFqyVANEtkAAAAj/emm-thinking.gif",
+      kiss: "https://media1.tenor.com/m/cIMCczKDW8oAAAAd/kiss-cute.gif",
+      finalDance: "https://media1.tenor.com/m/uI5xMx6TzxYAAAAd/kitten-dance.gif",
+      finalKiss: "https://media1.tenor.com/m/IBxdvql1Mk0AAAAd/cat-kiss.gif"
+    };
+
+    // ===== SLIDES =====
+    const slides = [
+      { text:"hi baby!", gif:GIF.hiCatTapMe, type:"normal",
+        buttons:[{ label:"TAP ME", cls:"btnNeutral", next:1 }] },
+
+      { text:"Valentine is so so so malapit na right?", gif:GIF.valentineRight, type:"normal",
+        buttons:[{ label:"Right?", cls:"btnNeutral", next:2 }] },
+
+      { text:"SOOOOOO....", gif:GIF.qazqaz, type:"normal",
+        buttons:[{ label:"SO WHAT!", cls:"btnNeutral", next:3 }] },
+
+      { text:"Will you be my valentine?", gif:GIF.cuteCatsDancing, type:"normal",
+        buttons:[
+          { label:"Yes!", cls:"btnYes", next:12 },
+          { label:"No", cls:"btnNo", next:4 }
+        ] },
+
+      { text:"Will you please be my valentine???????", gif:GIF.sadCry, type:"normal",
+        buttons:[
+          { label:"YES!", cls:"btnYes", next:12 },
+          { label:"NO", cls:"btnNo", next:5 }
+        ] },
+
+      { text:"Sige na plsssss", gif:GIF.sadSadCat, type:"normal",
+        buttons:[
+          { label:"OO NA!", cls:"btnYes", next:12 },
+          { label:"AYOKO", cls:"btnNo", next:6 }
+        ] },
+
+      { text:"Ayaw mo pa rin ba", gif:GIF.peachCatCrying, type:"normal",
+        buttons:[
+          { label:"GUSTO NA", cls:"btnYes", next:12 },
+          { label:"AYOKO", cls:"btnNo", next:7 }
+        ] },
+
+      { text:"Ah ayaw mo", gif:GIF.shockedCat, type:"normal",
+        buttons:[
+          { label:"GUSTO NA", cls:"btnYes huge", next:12 },
+          { label:"TALAGA", cls:"btnNo", next:8 }
+        ] },
+
+      { text:"Ayaw mo pa rin ah", gif:GIF.katta, type:"ultraNo", noId:"TALAGA", nextAfter:10,
+        buttons:[
+          { label:"GUSTO NA", cls:"btnYes", next:12 },
+          { label:"TALAGA", cls:"btnNo floating", next:null }
+        ] },
+
+      { text:"Ayaw mo pa rin ah", gif:GIF.suspicious, type:"ultraNo", noId:"TALAGA", nextAfter:10,
+        buttons:[
+          { label:"GUSTO NA", cls:"btnYes", next:12 },
+          { label:"TALAGA", cls:"btnNo floating", next:null }
+        ] },
+
+      { text:"Wala na tinanggal ko na", gif:GIF.happyCatto, type:"normal",
+        buttons:[{ label:"Wow", cls:"btnNeutral", next:11 }] },
+
+      { text:"tanung kita ulit ah hehehhe", gif:GIF.catSmile, type:"normal",
+        buttons:[{ label:"E ANO PA BA", cls:"btnNeutral", next:12 }] },
+
+      { text:"BABY WILL YOU BE MY VALENTINE?", gif:GIF.danceYesOnly, type:"normal",
+        buttons:[{ label:"YES", cls:"btnYes big", next:13 }] },
+
+      { text:"YAY SO ANG PLAN SO FAR AYYY", gif:GIF.blush, type:"normal",
+        buttons:[{ label:"ANO", cls:"btnNeutral", next:14 }] },
+
+      { text:"THEME: RED OF COURSEEE\nPHOTOBOOTH: PHOTOISM\nKAIN: HOTPOT\n\nSEE YOU THERE BABY", gif:GIF.thinking, type:"normal",
+        buttons:[{ label:"HMMMM", cls:"btnNeutral", next:15 }] },
+
+      { text:"THIS IS US AFTER THE DATE HEHEHEHHHEHEEH", gif:GIF.kiss, type:"normal",
+        buttons:[{ label:"TSE (THIS IS SO U)", cls:"btnYes", next:16 }] },
+
+      { text:"THATS ALL BABY!!!!! THANK YOU SOO MUCHIEEE\nHOPE YOU'RE HAPPY BABY", gif:GIF.finalDance, type:"normal",
+        buttons:[{ label:"MWAAAAAA", cls:"btnNeutral", next:17 }] },
+
+      { text:"", gif:GIF.finalKiss, type:"final",
+        buttons:[{ label:"I LOVE YOU SOO MUCHIE ❤️", cls:"btnSoft big", next:0 }] }
+    ];
+
+    // ===== EXTRA: sparkles generation =====
+    const sparklesEl = document.getElementById("sparkles");
+    function spawnSparkles(){
+      // lightweight: create once
+      const n = 32;
+      for(let i=0;i<n;i++){
+        const s = document.createElement("div");
+        s.className = "spark";
+        s.style.left = (Math.random()*100) + "vw";
+        s.style.top  = (Math.random()*100) + "vh";
+        s.style.setProperty("--t", (2.4 + Math.random()*3.2) + "s");
+        s.style.animationDelay = (Math.random()*2.5) + "s";
+        s.style.opacity = 0;
+        sparklesEl.appendChild(s);
+      }
+    }
+    spawnSparkles();
+
+    // ===== Toast helper =====
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg){
+      if(!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 1400);
+    }
+    // initial hint
+    setTimeout(()=>showToast("Tap anywhere to start the music 🎶"), 350);
+
+    // ===== Effects =====
+    const heartsEl = document.getElementById("hearts");
+    function spawnHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = Math.random() < 0.5 ? "💗" : "💖";
+      const size = 14 + Math.random()*18;
+      const drift = (Math.random()*120 - 60) + "px";
+      const dur = (6 + Math.random()*6);
+      h.style.left = (Math.random()*100) + "vw";
+      h.style.fontSize = size + "px";
+      h.style.setProperty("--drift", drift);
+      h.style.animationDuration = dur + "s";
+      heartsEl.appendChild(h);
+      setTimeout(()=>h.remove(), dur*1000);
+    }
+    setInterval(spawnHeart, 320);
+
+    const confettiEl = document.getElementById("confetti");
+    function confettiBurst(){
+      const colors = ["#ff4d6d","#ffb3c1","#b79cff","#22c55e","#111827","#ffd166"];
+      for(let i=0;i<140;i++){
+        const p = document.createElement("i");
+        p.style.left = (Math.random()*100) + "vw";
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.setProperty("--dx", (Math.random()*260 - 130) + "px");
+        p.style.setProperty("--rot", (Math.random()*360) + "deg");
+        p.style.setProperty("--dur", (2.0 + Math.random()*1.7) + "s");
+        p.style.width = (6 + Math.random()*8) + "px";
+        p.style.height = (10 + Math.random()*16) + "px";
+        confettiEl.appendChild(p);
+        setTimeout(()=>p.remove(), 4200);
+      }
+    }
+
+    function vib(el, ms=220){
+      const start = performance.now();
+      (function tick(t){
+        if((t-start)/ms >= 1){ el.style.transform = ""; return; }
+        const x = Math.sin(t/16)*3.2;
+        const y = Math.cos(t/20)*3.2;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+        requestAnimationFrame(tick);
+      })(start);
+    }
+
+    // ===== Render / typing =====
+    let idx = 0;
+    let typingTimer = null;
+
+    function typeText(el, text){
+      if(typingTimer) cancelAnimationFrame(typingTimer);
+      el.classList.add("caret");
+      el.textContent = "";
+      const speed = 18;
+      let i = 0;
+      let last = performance.now();
+
+      function step(now){
+        if(now - last > speed){
+          last = now;
+          el.textContent = text.slice(0, i++);
+          if(i > text.length){
+            el.classList.remove("caret");
+            return;
+          }
+        }
+        typingTimer = requestAnimationFrame(step);
+      }
+      typingTimer = requestAnimationFrame(step);
+    }
+
+    // ===== TALAGA (REDUCED DIFFICULTULTY) =====
+    let talagaClicks = 0;
+    let ultraTimer = null;
+
+    function rand(min, max){
+      return min + Math.random()*(max-min);
+    }
+
+    function ultraTeleport(btn){
+      let minX = 30, maxX = 75;
+      let minY = 30, maxY = 80;
+
+      if(talagaClicks >= 3){
+        minX = 35; maxX = 70;
+        minY = 38; maxY = 75;
+      }
+
+      if(talagaClicks >= 5){
+        minX = 45; maxX = 60;
+        minY = 45; maxY = 60;
+      }
+
+      btn.style.left = rand(minX, maxX) + "%";
+      btn.style.top  = rand(minY, maxY) + "%";
+    }
+
+    function ultraShrink(btn){
+      const scales = [1, .94, .88, .82, .78, .74, .74];
+      const s = scales[Math.min(talagaClicks, scales.length-1)];
+      btn.style.transform = `translate(-50%,-50%) scale(${s})`;
+    }
+
+    function startUltraRun(btn){
+      stopUltraRun();
+
+      ultraTimer = setInterval(()=>{
+        if(talagaClicks >= 5){
+          stopUltraRun();
+          return;
+        }
+        if(Math.random() < 0.22){
+          ultraTeleport(btn);
+        }
+      }, 900);
+    }
+
+    function stopUltraRun(){
+      if(ultraTimer){
+        clearInterval(ultraTimer);
+        ultraTimer = null;
+      }
+    }
+
+    // ===== EXTRA: dots progress =====
+    const dotsEl = document.getElementById("dots");
+    function isMilestone(i){
+      // show dots only for “main story” slides; keep it clean
+      return [0,1,2,3,10,11,12,13,14,15,16,17].includes(i);
+    }
+    function renderDots(current){
+      if(!dotsEl) return;
+      if(!isMilestone(current)){
+        dotsEl.innerHTML = "";
+        dotsEl.style.display = "none";
+        return;
+      }
+      dotsEl.style.display = "flex";
+      const milestones = [0,1,2,3,10,11,12,13,14,15,16,17];
+      dotsEl.innerHTML = "";
+      milestones.forEach(m=>{
+        const d = document.createElement("div");
+        d.className = "dot" + (m === current ? " active" : "");
+        dotsEl.appendChild(d);
+      });
+    }
+
+    function setSlide(nextIdx){
+      idx = nextIdx;
+      const s = slides[idx];
+
+      const content = document.getElementById("content");
+      content.classList.remove("fadeIn");
+      void content.offsetWidth;
+      content.classList.add("fadeIn");
+
+      document.getElementById("gif").src = s.gif;
+
+      const textEl = document.getElementById("text");
+      textEl.className = "title";
+      if(s.type === "final") textEl.classList.add("finalText");
+      typeText(textEl, s.text || "");
+
+      renderDots(idx);
+
+      const btnWrap = document.getElementById("buttons");
+      btnWrap.innerHTML = "";
+      btnWrap.className = (s.type === "ultraNo") ? "buttons dodgeArea" : "buttons";
+
+      if(s.type !== "ultraNo") stopUltraRun();
+
+      // subtle presentation messages
+      if(idx === 0) showToast("Hi baby 😼");
+      if(idx === 3) showToast("Choose wisely 😏");
+      if(s.type === "ultraNo") showToast("SGE 😝");
+      if(s.type === "final") showToast("MWAAAA ❤️");
+
+      s.buttons.forEach(b=>{
+        const btn = document.createElement("button");
+        btn.textContent = b.label;
+        btn.className = b.cls || "";
+
+        if(s.type === "ultraNo" && b.label === s.noId){
+          btn.classList.add("floating");
+          btn.style.left = "62%";
+          btn.style.top  = "60%";
+          btn.style.transform = "translate(-50%,-50%) scale(1)";
+
+          const escape = () => {
+            if(talagaClicks >= 5) return;
+            if(Math.random() < 0.35) ultraTeleport(btn);
+          };
+
+          btn.addEventListener("mouseenter", escape);
+          btn.addEventListener("mousemove", escape);
+
+          btn.addEventListener("touchstart", (e)=>{
+            e.preventDefault();
+            escape();
+          }, { passive:false });
+
+          startUltraRun(btn);
+
+          btn.addEventListener("click", ()=>{
+            startMusic();
+
+            talagaClicks++;
+            ultraShrink(btn);
+
+            if(talagaClicks === 2 && idx === 8){
+              vib(document.getElementById("card"), 220);
+              setSlide(9);
+              return;
+            }
+
+            if(talagaClicks >= 6){
+              vib(document.getElementById("card"), 220);
+              setSlide(s.nextAfter);
+              return;
+            }
+
+            ultraTeleport(btn);
+            vib(document.getElementById("card"), 180);
+          });
+
+          btnWrap.appendChild(btn);
+          return;
+        }
+
+        btn.addEventListener("click", ()=>{
+          startMusic();
+          if(["YES","Yes!","YES!","OO NA!","GUSTO NA"].includes(b.label)) confettiBurst();
+          vib(document.getElementById("card"), 220);
+          setSlide(b.next);
+        });
+
+        btnWrap.appendChild(btn);
+      });
+
+      if(s.type === "final") setTimeout(confettiBurst, 350);
+    }
+
+    setSlide(0);
+  </script>
+</body>
+</html>
